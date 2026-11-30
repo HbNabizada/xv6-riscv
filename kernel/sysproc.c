@@ -6,7 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
-
+#include "pinfo.h"
 uint64
 sys_exit(void)
 {
@@ -109,4 +109,46 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+// Return process information to a user program.
+uint64
+sys_getprocs(void)
+{
+  uint64 user_buf;
+  int max;
+  int count;
+  int i;
+  struct pinfo info[NPROC];
+
+  // Get arguments from the user program.
+  argaddr(0, &user_buf);
+  argint(1, &max);
+
+  if (max < 0)
+    return -1;
+
+  if (max > NPROC)
+    max = NPROC;
+
+  if (max == 0)
+    return 0;
+
+  // Collect process information inside the kernel.
+  count = collectprocs(info, max);
+
+  if (count < 0)
+    return -1;
+
+  // Copy process information to user memory.
+  for (i = 0; i < count; i++) {
+    if (copyout(myproc()->pagetable,
+                myproc()->sz,
+                user_buf + i * sizeof(struct pinfo),
+                (char *)&info[i],
+                sizeof(struct pinfo)) < 0) {
+      return -1;
+    }
+  }
+
+  return count;
 }

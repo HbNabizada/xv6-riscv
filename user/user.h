@@ -1,6 +1,13 @@
 #define SBRK_ERROR ((char *)-1)
 
 struct stat;
+struct pinfo {
+  int pid;
+  int ppid;
+  int state;
+  uint64 sz;
+  char name[16];
+};
 
 // system calls
 int fork(void);
@@ -21,6 +28,7 @@ int mkdir(const char *);
 int chdir(const char *);
 int dup(int);
 int getpid(void);
+int getprocs(struct pinfo *buf, int max);
 char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
