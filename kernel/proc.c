@@ -125,6 +125,13 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+    // Initialize MLFQ fields
+  p->queue_level = 3;
+  p->queue_entry_time = 0;
+  p->waiting_time = 0;
+  p->quantum_ticks = 0;
+  p->burst_time = 2;
+  p->confidence = 50;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -223,6 +230,9 @@ userinit(void)
 
   p = allocproc();
   initproc = p;
+    p->queue_level = 1;
+  p->queue_entry_time = 0;
+  p->quantum_ticks = 0;
 
   p->cwd = namei("/");
 
@@ -289,6 +299,7 @@ kfork(void)
   np->cwd = idup(p->cwd);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
+   
 
   pid = np->pid;
 

@@ -87,7 +87,14 @@ struct proc {
   void *chan;           // If non-zero, sleeping on chan
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait
-  int pid;              // Process ID
+  int pid;
+    // MLFQ scheduler information
+  int queue_level;       // Current queue: 1, 2, or 3
+  uint queue_entry_time; // Time when process entered current queue
+  uint waiting_time;     // Time spent waiting in RUNNABLE state
+  uint quantum_ticks;    // Ticks consumed in current time quantum
+  int burst_time;        // Estimated CPU burst time
+  int confidence;        // Confidence level (0-100)              // Process ID
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process
