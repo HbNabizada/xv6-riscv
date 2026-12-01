@@ -79,6 +79,20 @@ CFLAGS += -fno-builtin-free
 CFLAGS += -fno-builtin-memcpy -Wno-main
 CFLAGS += -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf
 CFLAGS += -I.
+# Scheduler selection
+ifndef SCHEDULER
+SCHEDULER := RR
+endif
+
+ifeq ($(SCHEDULER),RR)
+CFLAGS += -DSCHEDULER_RR
+else ifeq ($(SCHEDULER),MLFQ)
+CFLAGS += -DSCHEDULER_MLFQ
+else ifeq ($(SCHEDULER),CFS)
+CFLAGS += -DSCHEDULER_CFS
+else
+$(error Invalid SCHEDULER: $(SCHEDULER))
+endif
 CFLAGS += $(shell $(CC) -fno-stack-protector -E -x c /dev/null >/dev/null 2>&1 && echo -fno-stack-protector)
 
 # Disable PIE when possible (for Ubuntu 16.10 toolchain)
