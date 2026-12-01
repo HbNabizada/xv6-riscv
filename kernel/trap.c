@@ -167,10 +167,16 @@ void
 clockintr()
 {
   if (cpuid() == 0) {
+    uint now;
+
     acquire(&tickslock);
     ticks++;
+    now = ticks;
     wakeup(&ticks);
     release(&tickslock);
+
+    // Update MLFQ waiting times.
+    mlfq_tick(now);
   }
 
   // ask for the next timer interrupt. this also clears

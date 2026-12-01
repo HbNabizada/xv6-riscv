@@ -77,6 +77,13 @@ struct trapframe {
 };
 
 enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
+// MLFQ configuration
+#define MLFQ_HIGH 1
+#define MLFQ_MIDDLE 2
+#define MLFQ_LOW 3
+
+#define RR_QUANTUM 5
+#define AGING_LIMIT 800
 
 // Per-process state
 struct proc {

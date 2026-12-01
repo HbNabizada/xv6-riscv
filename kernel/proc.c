@@ -173,8 +173,17 @@ freeproc(struct proc *p)
   p->pid = 0;
   p->name[0] = 0;
   p->chan = 0;
-  p->killed = 0;
+    p->killed = 0;
   p->xstate = 0;
+
+  // Reset MLFQ fields
+  p->queue_level = 3;
+  p->queue_entry_time = 0;
+  p->waiting_time = 0;
+  p->quantum_ticks = 0;
+  p->burst_time = 2;
+  p->confidence = 50;
+
   p->state = UNUSED;
 }
 
@@ -437,6 +446,31 @@ kwait(uint64 addr)
 //  - swtch to start running that process.
 //  - eventually that process transfers control
 //    via swtch back to the scheduler.
+// Update MLFQ waiting times and perform aging.
+void
+mlfq_tick(uint now)
+{
+  struct proc *p;
+
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+
+    if (p->state == RUNNABLE &&
+        p->queue_level > MLFQ_HIGH) {
+
+      p->waiting_time++;
+
+      if (p->waiting_time >= AGING_LIMIT) {
+        p->queue_level--;
+        p->waiting_time = 0;
+        p->queue_entry_time = now;
+        p->quantum_ticks = 0;
+      }
+    }
+
+    release(&p->lock);
+  }
+}
 void
 scheduler(void)
 {
