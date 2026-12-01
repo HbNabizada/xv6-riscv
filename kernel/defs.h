@@ -79,6 +79,7 @@ void            panic(char*) __attribute__((noreturn));
 void            printkinit(void);
 
 // proc.c
+int             mlfq_charge_tick(struct proc *);
 int             cpuid(void);
 void            kexit(int);
 int             kfork(void);
@@ -100,6 +101,7 @@ void            userinit(void);
 int             kwait(uint64);
 struct pinfo;
 int             collectprocs(struct pinfo *, int);
+int             setburst(int, int);
 void            wakeup(void*);
 void            yield(void);
 int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);

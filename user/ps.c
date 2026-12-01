@@ -1,6 +1,6 @@
 #include "kernel/types.h"
 #include "user/user.h"
-
+static struct pinfo info[64];
 char*
 state_name(int state)
 {
@@ -25,7 +25,7 @@ state_name(int state)
 int
 main(void)
 {
-  struct pinfo info[64];
+  
   int count;
   int i;
 
@@ -36,15 +36,20 @@ main(void)
     exit(1);
   }
 
-  printf("PID\tPPID\tSTATE\tSIZE\tNAME\n");
+  printf("PID\tPPID\tSTATE\tQUEUE\tWAIT\tBURST\tCONF\tQUANTUM\tSIZE\tNAME\n");
 
   for(i = 0; i < count; i++) {
-    printf("%d\t%d\t%s\t%d\t%s\n",
-           info[i].pid,
-           info[i].ppid,
-           state_name(info[i].state),
-           (int)info[i].sz,
-           info[i].name);
+    printf("%d\t%d\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%s\n",
+       info[i].pid,
+       info[i].ppid,
+       state_name(info[i].state),
+       info[i].queue_level,
+       (int)info[i].waiting_time,
+       info[i].burst_time,
+       info[i].confidence,
+       (int)info[i].quantum_ticks,
+       (int)info[i].sz,
+       info[i].name);
   }
 
   exit(0);

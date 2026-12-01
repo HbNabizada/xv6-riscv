@@ -129,10 +129,14 @@ kexec(char *path, char **argv)
       last = s + 1;
   safestrcpy(p->name, last, sizeof(p->name));
   if (strncmp(p->name, "sh", sizeof(p->name)) == 0) {
+    // exec() changes scheduler metadata while the process is RUNNING.
+    // Use p->lock so ps/getprocs and other CPUs see a consistent update.
+    acquire(&p->lock);
     p->queue_level = 1;
-    p->queue_entry_time = 0;
+    p->queue_entry_time = ticks;
     p->quantum_ticks = 0;
     p->waiting_time = 0;
+    release(&p->lock);
   }
 
   // Commit to the user image.

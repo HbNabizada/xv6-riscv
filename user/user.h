@@ -7,6 +7,12 @@ struct pinfo {
   int state;
   uint64 sz;
   char name[16];
+
+  int queue_level;
+  uint waiting_time;
+  int burst_time;
+  int confidence;
+  uint quantum_ticks;
 };
 
 // system calls
@@ -29,6 +35,7 @@ int chdir(const char *);
 int dup(int);
 int getpid(void);
 int getprocs(struct pinfo *buf, int max);
+int setburst(int burst, int confidence);
 char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);

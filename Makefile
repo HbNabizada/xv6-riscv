@@ -166,7 +166,8 @@ UPROGS=\
 	$U/_dorphan\
 	$U/_sync\
         $U/_ps\
-        $U/_getproctest
+        $U/_getproctest\
+        $U/_mlfqtest
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

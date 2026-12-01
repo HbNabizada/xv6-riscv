@@ -9,6 +9,12 @@ struct pinfo {
   int state;
   uint64 sz;
   char name[16];
+
+  int queue_level;
+  uint waiting_time;
+  int burst_time;
+  int confidence;
+  uint quantum_ticks;
 };
 
 #endif

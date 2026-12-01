@@ -1,10 +1,10 @@
 #include "kernel/types.h"
 #include "user/user.h"
-
+static struct pinfo info[64];
 int
 main(void)
 {
-  struct pinfo info[64];
+  
   int children[3];
   int count;
   int i, j;

@@ -89,6 +89,7 @@ sys_pause(void)
   return 0;
 }
 
+// Kill the process with the given pid.
 uint64
 sys_kill(void)
 {
@@ -97,6 +98,7 @@ sys_kill(void)
   argint(0, &pid);
   return kkill(pid);
 }
+
 
 // return how many clock tick interrupts have occurred
 // since start.
@@ -110,6 +112,7 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
 // Return process information to a user program.
 uint64
 sys_getprocs(void)
@@ -118,9 +121,8 @@ sys_getprocs(void)
   int max;
   int count;
   int i;
-  struct pinfo info[NPROC];
+  struct pinfo *info;
 
-  // Get arguments from the user program.
   argaddr(0, &user_buf);
   argint(1, &max);
 
@@ -133,22 +135,43 @@ sys_getprocs(void)
   if (max == 0)
     return 0;
 
-  // Collect process information inside the kernel.
-  count = collectprocs(info, max);
+  info = (struct pinfo *)kalloc();
 
-  if (count < 0)
+  if (info == 0)
     return -1;
 
-  // Copy process information to user memory.
+  count = collectprocs(info, max);
+
+  if (count < 0) {
+    kfree((void *)info);
+    return -1;
+  }
+
   for (i = 0; i < count; i++) {
     if (copyout(myproc()->pagetable,
                 myproc()->sz,
                 user_buf + i * sizeof(struct pinfo),
                 (char *)&info[i],
                 sizeof(struct pinfo)) < 0) {
+      kfree((void *)info);
       return -1;
     }
   }
 
+  kfree((void *)info);
+
   return count;
+}
+
+
+// Set the calling process's estimated burst time and confidence.
+// This is a small test helper for the MLFQ SJF queue.
+uint64
+sys_setburst(void)
+{
+  int burst, confidence;
+
+  argint(0, &burst);
+  argint(1, &confidence);
+  return setburst(burst, confidence);
 }
